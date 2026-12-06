@@ -3,6 +3,8 @@ package com.gifthunt;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
+import net.fabricmc.loader.api.FabricLoader;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -11,18 +13,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 
-public final class GiftHuntProgress {
+public class GiftHuntProgress {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path CONFIG_PATH =
-        FabricLoader.getInstance().getConfigDir().resolve("gifthunt_progress.json");
+    private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("gifthunt_progress.json");
     private static final Type SET_TYPE = new TypeToken<HashSet<String>>() {}.getType();
 
     private static final Set<String> finished = new HashSet<>();
-
-    private GiftHuntProgress() {}
 
     public static void load() {
         if (Files.exists(CONFIG_PATH)) {
@@ -50,28 +48,15 @@ public final class GiftHuntProgress {
     }
 
     public static boolean isFinished(GiftLocation loc) {
-        return finished.contains(loc.key());
+        return finished.contains(key(loc));
     }
 
     public static boolean markFinished(GiftLocation loc) {
-        if (finished.add(loc.key())) {
+        if (finished.add(key(loc))) {
             save();
             return true;
         }
         return false;
-    }
-
-    public static int markAllFinished() {
-        int added = 0;
-        for (GiftLocation loc : GiftLocations.LOCATIONS) {
-            if (finished.add(loc.key())) {
-                added++;
-            }
-        }
-        if (added > 0) {
-            save();
-        }
-        return added;
     }
 
     public static void reset() {
@@ -80,12 +65,10 @@ public final class GiftHuntProgress {
     }
 
     public static int finishedCount() {
-        int count = 0;
-        for (GiftLocation loc : GiftLocations.LOCATIONS) {
-            if (isFinished(loc)) {
-                count++;
-            }
-        }
-        return count;
+        return finished.size();
+    }
+
+    private static String key(GiftLocation loc) {
+        return loc.x() + "," + loc.y() + "," + loc.z();
     }
 }

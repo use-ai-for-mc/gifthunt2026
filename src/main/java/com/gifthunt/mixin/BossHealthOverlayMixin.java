@@ -1,8 +1,6 @@
 package com.gifthunt.mixin;
 
 import com.gifthunt.GiftHuntTracker;
-import java.util.Map;
-import java.util.UUID;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.BossHealthOverlay;
 import net.minecraft.client.gui.components.LerpingBossEvent;
@@ -15,29 +13,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Map;
+import java.util.UUID;
+
 @Mixin(BossHealthOverlay.class)
 public class BossHealthOverlayMixin {
 
-    @Shadow private Map<UUID, LerpingBossEvent> events;
-
-    @Unique private LerpingBossEvent gifthuntBossEvent;
+    @Shadow
+    private Map<UUID, LerpingBossEvent> events;
 
     @Unique
     private static final UUID GIFTHUNT_UUID = UUID.nameUUIDFromBytes("gifthunt_tracker".getBytes());
-
-    @Inject(method = "<init>", at = @At("RETURN"))
-    private void gifthunt$init(CallbackInfo ci) {
-        this.gifthuntBossEvent =
-            new LerpingBossEvent(
-                GIFTHUNT_UUID,
-                Component.empty(),
-                1.0f,
-                BossEvent.BossBarColor.GREEN,
-                BossEvent.BossBarOverlay.PROGRESS,
-                false,
-                false,
-                false);
-    }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
     private void gifthunt$injectBossBar(GuiGraphicsExtractor graphics, CallbackInfo ci) {
@@ -47,8 +33,17 @@ public class BossHealthOverlayMixin {
             return;
         }
 
-        this.gifthuntBossEvent.setName(display);
-        this.gifthuntBossEvent.setProgress(GiftHuntTracker.getProgress());
-        this.events.put(GIFTHUNT_UUID, this.gifthuntBossEvent);
+        LerpingBossEvent event = this.events.get(GIFTHUNT_UUID);
+        if (event == null) {
+            event = new LerpingBossEvent(
+                GIFTHUNT_UUID, display, 1.0f,
+                BossEvent.BossBarColor.PINK,
+                BossEvent.BossBarOverlay.PROGRESS,
+                false, false, false
+            );
+            this.events.put(GIFTHUNT_UUID, event);
+        } else {
+            event.setName(display);
+        }
     }
 }

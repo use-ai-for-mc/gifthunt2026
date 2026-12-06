@@ -1,13 +1,11 @@
 {
     "required": true,
-    "minVersion": "0.8",
     "package": "com.gifthunt.mixin",
     "compatibilityLevel": "JAVA_25",
     "client": [
         "EntityGlowMixin",
         "BossHealthOverlayMixin",
         "InteractionMixin",
-        "ChatListenerMixin",
         "NightVisionMixin"
     ],
     "injectors": {
