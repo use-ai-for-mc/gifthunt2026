@@ -1,0 +1,50 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: gradle/actions/wrapper-validation@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build (release tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: ./gradlew build -Pmod_version=${GITHUB_REF_NAME#v} --stacktrace
+
+      - name: Build (branch / PR / manual)
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: ./gradlew build --stacktrace
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gifthunt-build
+          path: build/libs/gifthunt-*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+      - uses: softprops/action-gh-release@v3
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          name: ${{ github.ref_name }}
+          files: build/libs/gifthunt-*.jar
+          generate_release_notes: true
+          draft: false
+          fail_on_unmatched_files: true
