@@ -5,6 +5,7 @@
     "client": [
         "EntityGlowMixin",
         "BossHealthOverlayMixin",
+        "SystemChatMixin",
         "InteractionMixin",
         "NightVisionMixin"
     ],

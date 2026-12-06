@@ -36,7 +36,7 @@ public class BossHealthOverlayMixin {
         LerpingBossEvent event = this.events.get(GIFTHUNT_UUID);
         if (event == null) {
             event = new LerpingBossEvent(
-                GIFTHUNT_UUID, display, 1.0f,
+                GIFTHUNT_UUID, display, GiftHuntTracker.getProgress(),
                 BossEvent.BossBarColor.PINK,
                 BossEvent.BossBarOverlay.PROGRESS,
                 false, false, false
@@ -44,6 +44,7 @@ public class BossHealthOverlayMixin {
             this.events.put(GIFTHUNT_UUID, event);
         } else {
             event.setName(display);
+            event.setProgress(GiftHuntTracker.getProgress());
         }
     }
 }
